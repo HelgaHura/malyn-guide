@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
@@ -111,6 +111,11 @@
     color: #e11d48;
   }
 
+  #hotelsBtn.active {
+    background: linear-gradient(135deg, #0f766e, #0284c7);
+    color: #fff;
+  }
+
   .search-box {
     width: 100%;
     padding: 12px 16px;
@@ -200,6 +205,11 @@
   .badge.food {
     background: linear-gradient(135deg, #fef3c7, #dcfce7);
     color: #065f46;
+  }
+
+  .badge.hotel {
+    background: linear-gradient(135deg, #e0e7ff, #e0f2fe);
+    color: #1d4ed8;
   }
 
   .fav-btn {
@@ -475,7 +485,7 @@
 
   <header>
     <h1>Путівник Малином</h1>
-    <p>Локації, музеї, гастрономія та транспорт міста</p>
+    <p>Локації, музеї, гастрономія, готелі та транспорт міста</p>
   </header>
 
   <main class="container">
@@ -483,6 +493,7 @@
       <span id="statusText">Завантаження даних...</span>
       <div class="status-actions">
         <button class="retro-open-btn" onclick="openRetroCamera()">📷 Ретро-камера</button>
+        <button id="hotelsBtn" class="fav-filter-btn" onclick="toggleHotelsView()">🏨 Готелі</button>
         <button id="favFilterBtn" class="fav-filter-btn" onclick="toggleFavOnly()">♥ Обране (0)</button>
         <button class="refresh-btn" onclick="loadData(true)">↻ Оновити</button>
       </div>
@@ -520,24 +531,6 @@
       <p>Графіки руху міських автобусів і маршруток.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://malin.kiev.ua/transport" target="_blank" rel="noopener">🔗 Відкрити розклад</a>
-      </div>
-    </div>
-
-    <div class="card" style="background: #ecfeff; border-color: #a5f3fc;">
-      <span class="badge transport" style="margin-bottom: 10px;">Міжміський транспорт</span>
-      <h2>🚐 Міжміські маршрутки з Малина</h2>
-      <p>Напрямки та орієнтовні графіки міжміських перевезень.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://malin.kiev.ua/mizhgorodski" target="_blank" rel="noopener">🔗 Відкрити розклад</a>
-      </div>
-    </div>
-
-    <div class="card" style="background: #f0fdf4; border-color: #bbf7d0;">
-      <span class="badge transport" style="margin-bottom: 10px;">Залізниця</span>
-      <h2>🚆 Електрички та поїзди (Малин)</h2>
-      <p>Офіційний розклад приміських поїздів і далекого сполучення Укрзалізниці.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://uz.gov.ua/" target="_blank" rel="noopener">🔗 Розклад УЗ</a>
       </div>
     </div>
 
@@ -598,15 +591,15 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyHFrThtchM9Auz37PtNCmYS4QrmjqiFVFx1TO9eg4AEXrCMCJwJB1hfAzDKfUbPICUfA/exec';
-    const CACHE_KEY = 'malyn_guide_data_v5';
+    const CACHE_KEY = 'malyn_guide_data_v7';
     const FAV_KEY = 'malyn_guide_favorites_v1';
 
     const DEFAULT_RETRO_PLACES = [
       {
         id: 'park_miklukho',
         title: 'Парк ім. М. М. Миклухо-Маклая',
-        year_label: 'кінець 19 поч. 20 ст.',
-        caption: 'Історична садиба та паркові алеї (додайте фото у вкладці Локації або Ретро).',
+        year_label: 'поч. XX ст.',
+        caption: 'Історичне оточення садиби та паркових алей (додайте фото у вкладці Локації).',
         source: 'Малинський міський краєзнавчий музей',
         lat: 51.1325,
         lng: 29.2412,
@@ -617,7 +610,8 @@
     let currentTab = 'locations';
     let selectedTag = '';
     let showFavOnly = false;
-    let appData = { locations: [], museums: [], food: [], transport: [], retro: [], updated_at: null };
+    let showHotelsOnly = false;
+    let appData = { locations: [], museums: [], food: [], transport: [], hotels: [], retro: [], updated_at: null };
     let favorites = new Set(loadFavorites());
 
     let retroStream = null;
@@ -637,7 +631,8 @@
     const transportNames = {
       train: 'Електричка',
       intercity_bus: 'Приміська / міжміська маршрутка',
-      local_bus: 'Місцева маршрутка'
+      local_bus: 'Місцева маршрутка',
+      taxi: 'Таксі'
     };
 
     function loadFavorites() {
@@ -658,6 +653,11 @@
       btn.classList.toggle('active', showFavOnly);
     }
 
+    function updateHotelsBtn() {
+      const btn = document.getElementById('hotelsBtn');
+      if (btn) btn.classList.toggle('active', showHotelsOnly);
+    }
+
     function getItemKey(tab, item) {
       return `${tab}:${item.id || item.title || item.name || item.route_name || ''}`;
     }
@@ -670,8 +670,26 @@
 
     function toggleFavOnly() {
       showFavOnly = !showFavOnly;
+      if (showFavOnly) showHotelsOnly = false;
+      updateHotelsBtn();
       updateFavCounter();
       render();
+    }
+
+    function toggleHotelsView() {
+      showHotelsOnly = !showHotelsOnly;
+      if (showHotelsOnly) {
+        showFavOnly = false;
+        selectedTag = '';
+        document.getElementById('searchInput').value = '';
+        document.querySelectorAll('#chipsRow .chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tag === '');
+        });
+      }
+      updateHotelsBtn();
+      updateFavCounter();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setTag(tag) {
@@ -717,6 +735,14 @@
 
     function cleanUrl(val) { return val ? String(val).trim() : ''; }
 
+    function formatTelHref(phoneVal) {
+      const digits = String(phoneVal || '').replace(/[^\d+]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('+')) return `tel:${digits}`;
+      if (digits.startsWith('380')) return `tel:+${digits}`;
+      return `tel:${digits}`;
+    }
+
     function isTruthyFlag(val, defaultVal = true) {
       if (val === undefined || val === null || val === '') return defaultVal;
       if (typeof val === 'boolean') return val;
@@ -745,6 +771,8 @@
 
     function switchTab(tab) {
       currentTab = tab;
+      showHotelsOnly = false;
+      updateHotelsBtn();
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
@@ -777,7 +805,7 @@
           source: r.source || '',
           lat: r.lat,
           lng: r.lng,
-          archive_photo_url: r.archive_photo_url || r.retro_photo_url || r.archiveUrl || ''
+          archive_photo_url: cleanUrl(r.archive_photo_url || r.retro_photo_url || r.archiveUrl)
         }));
 
       const fromLocations = (Array.isArray(appData.locations) ? appData.locations : [])
@@ -814,6 +842,7 @@
         if (cached) {
           try {
             appData = JSON.parse(cached);
+            if (!Array.isArray(appData.hotels)) appData.hotels = [];
             syncRetroPlaces();
             hasCached = true;
             statusEl.textContent = `Оновлено: ${formatDate(appData.updated_at)} (кеш)`;
@@ -832,6 +861,7 @@
         if (data.error) throw new Error(data.message || 'Помилка Apps Script');
 
         appData = data;
+        if (!Array.isArray(appData.hotels)) appData.hotels = [];
         syncRetroPlaces();
         localStorage.setItem(CACHE_KEY, JSON.stringify(data));
         statusEl.textContent = `Оновлено: ${formatDate(data.updated_at)}`;
@@ -963,8 +993,7 @@
         retroStream.getTracks().forEach(t => t.stop());
         retroStream = null;
       }
-      const video = document.getElementById('retroVideo');
-      video.srcObject = null;
+      document.getElementById('retroVideo').srcObject = null;
     }
 
     function distanceMeters(lat1, lon1, lat2, lon2) {
@@ -1000,10 +1029,12 @@
       const container = document.getElementById('content');
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const sourceItems = showFavOnly
-        ? ['locations', 'museums', 'food', 'transport'].flatMap(tab =>
+        ? ['locations', 'museums', 'food', 'transport', 'hotels'].flatMap(tab =>
             (appData[tab] || []).map(item => ({ tab, item }))
           ).filter(({ tab, item }) => favorites.has(getItemKey(tab, item)))
-        : (appData[currentTab] || []).map(item => ({ tab: currentTab, item }));
+        : showHotelsOnly
+          ? (appData.hotels || []).map(item => ({ tab: 'hotels', item }))
+          : (appData[currentTab] || []).map(item => ({ tab: currentTab, item }));
 
       const items = sourceItems.filter(({ item }) => {
         const hay = JSON.stringify(item).toLowerCase();
@@ -1016,7 +1047,9 @@
         container.innerHTML = `<div class="empty-msg">${
           showFavOnly
             ? 'У «Обраному» поки нічого немає. Натисни ♥ біля локації чи закладу.'
-            : 'Нічого не знайдено.'
+            : showHotelsOnly
+              ? 'Список готелів поки порожній або не збігається з фільтром.'
+              : 'Нічого не знайдено.'
         }</div>`;
         return;
       }
@@ -1054,6 +1087,7 @@
           const fb = cleanUrl(item.facebook_url);
           const yt = cleanUrl(item.youtube_url);
           const phone = String(item.phone || '').trim();
+          const telHref = formatTelHref(phone);
           const shareUrl = mapHref || fb || window.location.href;
 
           return `
@@ -1067,6 +1101,7 @@
               ${phone ? `<div class="meta">📞 ${escapeHtml(phone)}</div>` : ''}
               <div class="actions">
                 ${mapHref ? `<a class="btn btn-primary" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">🗺️ На карті</a>` : ''}
+                ${telHref ? `<a class="btn" href="${escapeHtml(telHref)}">📞 Зателефонувати</a>` : ''}
                 ${fb && fb.startsWith('http') ? `<a class="btn btn-fb" href="${escapeHtml(fb)}" target="_blank" rel="noopener">Facebook</a>` : ''}
                 ${yt && yt.startsWith('http') ? `<a class="btn btn-yt" href="${escapeHtml(yt)}" target="_blank" rel="noopener">YouTube</a>` : ''}
                 <button class="btn" data-title="${escapeHtml(item.name || 'Музей')}" data-address="${escapeHtml(item.address || '')}" data-url="${escapeHtml(shareUrl)}" onclick="shareItem(this)">📤 Поділитися</button>
@@ -1081,6 +1116,7 @@
           const photoHref = cleanUrl(item.photo_url);
           const hours = item.hours || item.schedule || '';
           const phone = String(item.phone || '').trim();
+          const telHref = formatTelHref(phone);
           const shareUrl = mapHref || socialHref || window.location.href;
 
           return `
@@ -1094,9 +1130,39 @@
               ${phone ? `<div class="meta">📞 ${escapeHtml(phone)}</div>` : ''}
               <div class="actions">
                 ${mapHref ? `<a class="btn btn-primary" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">🗺️ На карті</a>` : ''}
+                ${telHref ? `<a class="btn" href="${escapeHtml(telHref)}">📞 Зателефонувати</a>` : ''}
                 ${photoHref && photoHref.startsWith('http') ? `<a class="btn" href="${escapeHtml(photoHref)}" target="_blank" rel="noopener">📷 Фото</a>` : ''}
                 ${socialHref && socialHref.startsWith('http') ? `<a class="btn btn-fb" href="${escapeHtml(socialHref)}" target="_blank" rel="noopener">Facebook</a>` : ''}
                 <button class="btn" data-title="${escapeHtml(item.name || 'Заклад')}" data-address="${escapeHtml(item.address || '')}" data-url="${escapeHtml(shareUrl)}" onclick="shareItem(this)">📤 Поділитися</button>
+              </div>
+            </article>
+          `;
+        }
+
+        if (tab === 'hotels') {
+          const mapHref = mapsLink(item.lat, item.lng, item.maps_url || item.map_url);
+          const bookingHref = cleanUrl(item.booking_url || item.website || item.external_url);
+          const galleryHref = cleanUrl(item.gallery_url);
+          const photoHref = cleanUrl(item.photo_url);
+          const phone = String(item.phone || '').trim();
+          const telHref = formatTelHref(phone);
+          const priceText = item.price_from ? String(item.price_from).trim() : '';
+          const shareUrl = mapHref || bookingHref || window.location.href;
+
+          return `
+            <article class="card">
+              <div class="card-header"><span class="badge hotel">${escapeHtml(item.category || 'Готель')}</span>${favBtn}</div>
+              <h2>${escapeHtml(item.title || item.name || 'Готель')}</h2>
+              ${item.address || priceText ? `<div class="meta">${item.address ? `📍 ${escapeHtml(item.address)}` : ''}${item.address && priceText ? ' · ' : ''}${priceText ? `💰 ${escapeHtml(priceText)}` : ''}</div>` : ''}
+              ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}
+              ${item.tags ? `<div class="meta"># ${escapeHtml(item.tags)}</div>` : ''}
+              ${phone ? `<div class="meta">📞 ${escapeHtml(phone)}</div>` : ''}
+              <div class="actions">
+                ${mapHref ? `<a class="btn btn-primary" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">🗺️ На карті</a>` : ''}
+                ${telHref ? `<a class="btn" href="${escapeHtml(telHref)}">📞 Зателефонувати</a>` : ''}
+                ${bookingHref && bookingHref.startsWith('http') ? `<a class="btn" href="${escapeHtml(bookingHref)}" target="_blank" rel="noopener">🔗 Бронювання</a>` : ''}
+                ${galleryHref ? `<a class="btn" href="${escapeHtml(galleryHref)}" target="_blank" rel="noopener">🖼️ Усі фото</a>` : (photoHref ? `<a class="btn" href="${escapeHtml(photoHref)}" target="_blank" rel="noopener">📷 Фото</a>` : '')}
+                <button class="btn" data-title="${escapeHtml(item.title || item.name || 'Готель')}" data-address="${escapeHtml(item.address || '')}" data-url="${escapeHtml(shareUrl)}" onclick="shareItem(this)">📤 Поділитися</button>
               </div>
             </article>
           `;
@@ -1106,6 +1172,9 @@
         const mapHref = mapsLink(item.near_stop_lat, item.near_stop_lng, '');
         const extUrl = cleanUrl(item.external_url);
         const shareUrl = extUrl && extUrl.startsWith('http') ? extUrl : (mapHref || window.location.href);
+        const isTaxi = /таксі|taxi/i.test(`${tLabel} ${item.route_name || ''} ${extUrl}`);
+        const isTelegram = /t\.me\/|telegram\.me\//i.test(extUrl);
+        const extLabel = isTaxi ? '🚕 Викликати таксі' : '🔗 Офіційний розклад';
 
         return `
           <article class="card">
@@ -1114,10 +1183,11 @@
             ${item.stops ? `<p><strong>Зупинки:</strong> ${escapeHtml(item.stops)}</p>` : ''}
             ${item.schedule_summary ? `<p><strong>Розклад:</strong> ${escapeHtml(item.schedule_summary)}</p>` : ''}
             ${item.disclaimer ? `<div class="note-box">⚠️ ${escapeHtml(item.disclaimer)}</div>` : ''}
+            ${isTelegram ? `<div class="meta">💡 Якщо бот не відкривається одразу — відкрийте посилання у зовнішньому браузері або знайдіть <strong>@DEtaxiMalinBot</strong> у Telegram.</div>` : ''}
             ${item.updated_at ? `<div class="meta">Перевірено: ${escapeHtml(item.updated_at)}</div>` : ''}
             <div class="actions">
               ${mapHref ? `<a class="btn btn-primary" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">🚏 Зупинка на карті</a>` : ''}
-              ${extUrl && extUrl.startsWith('http') ? `<a class="btn" href="${escapeHtml(extUrl)}" target="_blank" rel="noopener">🔗 Офіційний розклад</a>` : ''}
+              ${extUrl && extUrl.startsWith('http') ? `<a class="btn" href="${escapeHtml(extUrl)}" target="_blank" rel="noopener">${extLabel}</a>` : ''}
               <button class="btn" data-title="${escapeHtml(item.route_name || 'Маршрут')}" data-address="${escapeHtml(item.stops || '')}" data-url="${escapeHtml(shareUrl)}" onclick="shareItem(this)">📤 Поділитися</button>
             </div>
           </article>
@@ -1126,6 +1196,7 @@
     }
 
     updateFavCounter();
+    updateHotelsBtn();
     loadData();
   </script>
 </body>
