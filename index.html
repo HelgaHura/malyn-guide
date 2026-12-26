@@ -1,0 +1,1132 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e5f74" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Путівник Малином</title>
+  <style>
+  :root {
+    --primary: #0f766e;
+    --primary-2: #0ea5e9;
+    --accent: #f97316;
+    --bg: #f0f9ff;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 40%, #f0fdf4 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 92px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+    color: #fff;
+    padding: 20px 20px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.25);
+  }
+
+  header h1 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .refresh-btn, .fav-filter-btn, .retro-open-btn {
+    border: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .refresh-btn, .fav-filter-btn {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(15, 118, 110, 0.12);
+  }
+
+  .retro-open-btn {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(234, 88, 12, 0.25);
+  }
+
+  .refresh-btn:active, .fav-filter-btn:active, .retro-open-btn:active {
+    transform: scale(0.94);
+  }
+
+  .fav-filter-btn.active {
+    background: #ffe4e6;
+    color: #e11d48;
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .search-box:focus { border-color: var(--primary-2); }
+
+  .chips-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 12px;
+    margin-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+
+  .chip {
+    flex: 0 0 auto;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #334155;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: all 0.15s ease;
+  }
+
+  .chip.active {
+    background: linear-gradient(135deg, #0f766e, #0284c7);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.24);
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ccfbf1, #e0f2fe);
+    color: #0f766e;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .badge.transport {
+    background: linear-gradient(135deg, #ffedd5, #fef3c7);
+    color: #c2410c;
+  }
+
+  .badge.food {
+    background: linear-gradient(135deg, #fef3c7, #dcfce7);
+    color: #065f46;
+  }
+
+  .fav-btn {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #94a3b8;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    font-size: 1.1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .fav-btn:active { transform: scale(0.88); }
+
+  .fav-btn.active {
+    background: #ffe4e6;
+    border-color: #fecdd3;
+    color: #e11d48;
+  }
+
+  .card h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #0f172a;
+  }
+
+  .card p {
+    font-size: 0.93rem;
+    color: #334155;
+    margin-bottom: 8px;
+    white-space: pre-line;
+  }
+
+  .meta {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .note-box {
+    background: #fff7ed;
+    border-left: 4px solid var(--accent);
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    color: #9a3412;
+    border-radius: 8px;
+    margin: 10px 0;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .btn:active { transform: scale(0.95); }
+  .btn:hover { filter: brightness(0.96); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0f766e, #0284c7);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+  }
+
+  .btn-fb { background: #1877f2; color: #fff; border: none; }
+  .btn-yt { background: #ef4444; color: #fff; border: none; }
+
+  .loader, .error-msg, .empty-msg {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .loader-compass {
+    width: 44px;
+    height: 44px;
+    color: var(--primary);
+    animation: compassPulse 1.6s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  @keyframes compassPulse {
+    0%, 100% { transform: scale(0.92) rotate(-12deg); opacity: 0.72; }
+    50% { transform: scale(1.12) rotate(14deg); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loader-compass { animation: none; }
+  }
+
+  .error-msg {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 14px;
+  }
+
+  /* Ретро-камера */
+  .retro-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.95);
+    z-index: 300;
+    display: none;
+    flex-direction: column;
+    color: #fff;
+    padding: 14px;
+    gap: 10px;
+  }
+  .retro-modal.open { display: flex; }
+
+  .retro-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .retro-select, .retro-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .retro-select { background: #1e293b; color: #fff; flex: 1; }
+  .retro-btn { background: #0f766e; color: #fff; }
+  .retro-btn.secondary { background: #334155; }
+
+  .retro-stage {
+    position: relative;
+    flex: 1;
+    min-height: 250px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0f172a;
+    touch-action: none;
+  }
+
+  .retro-stage video,
+  .retro-stage .retro-archive-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .retro-archive-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: sepia(0.22) contrast(1.05);
+  }
+
+  .retro-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #fff;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+  }
+
+  .retro-controls {
+    background: rgba(15, 23, 42, 0.9);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .retro-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  .retro-caption { font-size: 0.85rem; color: #e2e8f0; }
+  .retro-source { font-size: 0.76rem; color: #94a3b8; }
+
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    max-width: 696px;
+    margin: 0 auto;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 8px;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    flex: 1;
+    height: 48px;
+    border: none;
+    background: none;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-btn span.icon { font-size: 1.15rem; }
+
+  .nav-btn.active {
+    background: linear-gradient(135deg, #ccfbf1, #e0f2fe);
+    color: #0f766e;
+    font-weight: 800;
+  }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Путівник Малином</h1>
+    <p>Локації, музеї, гастрономія та транспорт міста</p>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <span id="statusText">Завантаження даних...</span>
+      <div class="status-actions">
+        <button class="retro-open-btn" onclick="openRetroCamera()">📷 Ретро-камера</button>
+        <button id="favFilterBtn" class="fav-filter-btn" onclick="toggleFavOnly()">♥ Обране (0)</button>
+        <button class="refresh-btn" onclick="loadData(true)">↻ Оновити</button>
+      </div>
+    </div>
+
+    <input
+      type="text"
+      id="searchInput"
+      class="search-box"
+      placeholder="Пошук за назвою або описом..."
+      oninput="render()"
+    />
+
+    <div class="chips-row" id="chipsRow">
+      <button class="chip active" data-tag="" onclick="setTag('')">Усі</button>
+      <button class="chip" data-tag="дітьми" onclick="setTag('дітьми')">👨‍👩‍👧 З дітьми</button>
+      <button class="chip" data-tag="природа" onclick="setTag('природа')">🌿 Природа</button>
+      <button class="chip" data-tag="безкоштовно" onclick="setTag('безкоштовно')">🆓 Безкоштовно</button>
+      <button class="chip" data-tag="кав" onclick="setTag('кав')">☕ Кава</button>
+      <button class="chip" data-tag="вегетаріан" onclick="setTag('вегетаріан')">🥗 Вегетаріанське</button>
+    </div>
+
+    <div class="card" style="background: #e6f2f5; border-color: #b8dce4;">
+      <span class="badge" style="margin-bottom: 10px;">Аудіогіди · izi.TRAVEL</span>
+      <h2>🎧 Маршрути Малином</h2>
+      <p>Слухай історію міста прямо під час прогулянки.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://izi.travel/en/ukraine/city-guides-in-malyn" target="_blank" rel="noopener">▶ Відкрити аудіогіди</a>
+      </div>
+    </div>
+
+    <div class="card" style="background: #fef3c7; border-color: #fde68a;">
+      <span class="badge transport" style="margin-bottom: 10px;">Транспорт Малина</span>
+      <h2>🚌 Розклад місцевих маршруток</h2>
+      <p>Графіки руху міських автобусів і маршруток.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://malin.kiev.ua/transport" target="_blank" rel="noopener">🔗 Відкрити розклад</a>
+      </div>
+    </div>
+
+    <div class="card" style="background: #ecfeff; border-color: #a5f3fc;">
+      <span class="badge transport" style="margin-bottom: 10px;">Міжміський транспорт</span>
+      <h2>🚐 Міжміські маршрутки з Малина</h2>
+      <p>Напрямки та орієнтовні графіки міжміських перевезень.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://malin.kiev.ua/mizhgorodski" target="_blank" rel="noopener">🔗 Відкрити розклад</a>
+      </div>
+    </div>
+
+    <div class="card" style="background: #f0fdf4; border-color: #bbf7d0;">
+      <span class="badge transport" style="margin-bottom: 10px;">Залізниця</span>
+      <h2>🚆 Електрички та поїзди (Малин)</h2>
+      <p>Офіційний розклад приміських поїздів і далекого сполучення Укрзалізниці.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://uz.gov.ua/" target="_blank" rel="noopener">🔗 Розклад УЗ</a>
+      </div>
+    </div>
+
+    <div id="content">
+      <div class="loader">
+        <svg class="loader-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.18"></polygon>
+        </svg>
+        <span>Завантажуємо путівник...</span>
+      </div>
+    </div>
+  </main>
+
+  <div id="retroModal" class="retro-modal" aria-hidden="true">
+    <div class="retro-top">
+      <select id="retroPlaceSelect" class="retro-select" onchange="selectRetroPlace(this.value)"></select>
+      <button class="retro-btn secondary" onclick="closeRetroCamera()">✕ Закрити</button>
+    </div>
+
+    <div class="retro-stage" id="retroStage">
+      <video id="retroVideo" autoplay playsinline muted></video>
+      <div id="retroArchiveLayer" class="retro-archive-layer">
+        <img id="retroArchiveImg" alt="Історичний вигляд" />
+      </div>
+      <div id="retroDivider" class="retro-divider" style="left: 50%;"></div>
+    </div>
+
+    <div class="retro-controls">
+      <div class="retro-row">
+        <span id="retroModeLabel">Шторка До/Після</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="retro-btn" onclick="setRetroMode('split')">Шторка</button>
+          <button class="retro-btn secondary" onclick="setRetroMode('fade')">Прозорість</button>
+          <button class="retro-btn secondary" onclick="detectNearestRetroPlace()">📍 GPS</button>
+        </div>
+      </div>
+      <input id="retroRange" type="range" min="0" max="100" value="50" oninput="updateRetroBlend(this.value)" />
+      <div id="retroCaption" class="retro-caption"></div>
+      <div id="retroSource" class="retro-source"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="locations" onclick="switchTab('locations')">
+      <span class="icon">📍</span><span>Локації</span>
+    </button>
+    <button class="nav-btn" data-tab="museums" onclick="switchTab('museums')">
+      <span class="icon">🏛️</span><span>Музеї</span>
+    </button>
+    <button class="nav-btn" data-tab="food" onclick="switchTab('food')">
+      <span class="icon">🍽️</span><span>Де поїсти</span>
+    </button>
+    <button class="nav-btn" data-tab="transport" onclick="switchTab('transport')">
+      <span class="icon">🚆</span><span>Транспорт</span>
+    </button>
+  </nav>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyHFrThtchM9Auz37PtNCmYS4QrmjqiFVFx1TO9eg4AEXrCMCJwJB1hfAzDKfUbPICUfA/exec';
+    const CACHE_KEY = 'malyn_guide_data_v5';
+    const FAV_KEY = 'malyn_guide_favorites_v1';
+
+    const DEFAULT_RETRO_PLACES = [
+      {
+        id: 'park_miklukho',
+        title: 'Парк ім. М. М. Миклухо-Маклая',
+        year_label: 'кінець 19 поч. 20 ст.',
+        caption: 'Історична садиба та паркові алеї (додайте фото у вкладці Локації або Ретро).',
+        source: 'Малинський міський краєзнавчий музей',
+        lat: 51.1325,
+        lng: 29.2412,
+        archive_photo_url: ''
+      }
+    ];
+
+    let currentTab = 'locations';
+    let selectedTag = '';
+    let showFavOnly = false;
+    let appData = { locations: [], museums: [], food: [], transport: [], retro: [], updated_at: null };
+    let favorites = new Set(loadFavorites());
+
+    let retroStream = null;
+    let retroMode = 'split';
+    let retroPlaces = DEFAULT_RETRO_PLACES;
+    let currentRetroPlace = DEFAULT_RETRO_PLACES[0];
+    let isDraggingRetro = false;
+
+    const categoryNames = {
+      park: 'Парк / Природа',
+      history: 'Історія',
+      architecture: 'Архітектура',
+      quarry: 'Кар’єр / Ландшафт',
+      Monument: 'Пам’ятник'
+    };
+
+    const transportNames = {
+      train: 'Електричка',
+      intercity_bus: 'Приміська / міжміська маршрутка',
+      local_bus: 'Місцева маршрутка'
+    };
+
+    function loadFavorites() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) { return []; }
+    }
+
+    function saveFavorites() {
+      localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+      updateFavCounter();
+    }
+
+    function updateFavCounter() {
+      const btn = document.getElementById('favFilterBtn');
+      btn.textContent = `♥ Обране (${favorites.size})`;
+      btn.classList.toggle('active', showFavOnly);
+    }
+
+    function getItemKey(tab, item) {
+      return `${tab}:${item.id || item.title || item.name || item.route_name || ''}`;
+    }
+
+    function toggleFavorite(key) {
+      favorites.has(key) ? favorites.delete(key) : favorites.add(key);
+      saveFavorites();
+      render();
+    }
+
+    function toggleFavOnly() {
+      showFavOnly = !showFavOnly;
+      updateFavCounter();
+      render();
+    }
+
+    function setTag(tag) {
+      selectedTag = tag;
+      document.querySelectorAll('#chipsRow .chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tag === tag);
+      });
+      render();
+    }
+
+    async function shareItem(btnEl) {
+      const title = btnEl.dataset.title || 'Путівник Малином';
+      const address = btnEl.dataset.address || '';
+      const url = btnEl.dataset.url || window.location.href;
+      const text = address ? `${title} — ${address}` : title;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        const prev = btnEl.textContent;
+        btnEl.textContent = '✓ Скопійовано';
+        setTimeout(() => { btnEl.textContent = prev; }, 1600);
+      } catch (e) {
+        prompt('Скопіюйте посилання:', url);
+      }
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    function cleanUrl(val) { return val ? String(val).trim() : ''; }
+
+    function isTruthyFlag(val, defaultVal = true) {
+      if (val === undefined || val === null || val === '') return defaultVal;
+      if (typeof val === 'boolean') return val;
+      const s = String(val).trim().toLowerCase();
+      if (['false', '0', 'no', 'ні'].includes(s)) return false;
+      if (['true', '1', 'yes', 'так'].includes(s)) return true;
+      return defaultVal;
+    }
+
+    function mapsLink(lat, lng, fallbackUrl) {
+      const url = cleanUrl(fallbackUrl);
+      if (url && url.startsWith('http')) return url;
+      if (lat && lng) return `https://maps.google.com/?q=${lat},${lng}`;
+      return '';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleString('uk-UA', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.getElementById('searchInput').value = '';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function loaderHtml() {
+      return `
+        <div class="loader">
+          <svg class="loader-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" fill-opacity="0.18"></polygon>
+          </svg>
+          <span>Завантажуємо путівник...</span>
+        </div>
+      `;
+    }
+
+    function syncRetroPlaces() {
+      const apiRetro = Array.isArray(appData.retro) ? appData.retro : [];
+      const activeRetro = apiRetro
+        .filter(r => isTruthyFlag(r.active, true))
+        .map((r, idx) => ({
+          id: String(r.id || `retro_${idx}`),
+          title: r.title || r.name || 'Об’єкт',
+          year_label: r.year_label || r.year || '',
+          caption: r.caption || r.description || '',
+          source: r.source || '',
+          lat: r.lat,
+          lng: r.lng,
+          archive_photo_url: r.archive_photo_url || r.retro_photo_url || r.archiveUrl || ''
+        }));
+
+      const fromLocations = (Array.isArray(appData.locations) ? appData.locations : [])
+        .filter(loc => isTruthyFlag(loc.retro_active, true) && isTruthyFlag(loc.active, true))
+        .map((loc, idx) => {
+          const photo = cleanUrl(loc.retro_photo_url || loc.archive_photo_url);
+          return {
+            id: String(loc.id || `loc_retro_${idx}`),
+            title: loc.title || 'Локація',
+            year_label: loc.retro_year_label || (photo ? '' : 'фото готується'),
+            caption: loc.retro_caption || loc.short_history || '',
+            source: loc.retro_source || (photo ? '' : 'Архівний кадр ще не додано'),
+            lat: loc.lat,
+            lng: loc.lng,
+            archive_photo_url: photo
+          };
+        });
+
+      const merged = activeRetro.length ? activeRetro : fromLocations;
+      retroPlaces = merged.length ? merged : DEFAULT_RETRO_PLACES;
+
+      if (!currentRetroPlace || !retroPlaces.some(p => p.id === currentRetroPlace.id)) {
+        currentRetroPlace = retroPlaces[0];
+      }
+    }
+
+    async function loadData(force = false) {
+      const statusEl = document.getElementById('statusText');
+      const contentEl = document.getElementById('content');
+      let hasCached = false;
+
+      if (!force) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          try {
+            appData = JSON.parse(cached);
+            syncRetroPlaces();
+            hasCached = true;
+            statusEl.textContent = `Оновлено: ${formatDate(appData.updated_at)} (кеш)`;
+            render();
+          } catch (e) {}
+        }
+      }
+
+      if (force || !hasCached) contentEl.innerHTML = loaderHtml();
+
+      try {
+        statusEl.textContent = 'Синхронізація...';
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Сервер повернув помилку ' + res.status);
+        const data = await res.json();
+        if (data.error) throw new Error(data.message || 'Помилка Apps Script');
+
+        appData = data;
+        syncRetroPlaces();
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        statusEl.textContent = `Оновлено: ${formatDate(data.updated_at)}`;
+        render();
+      } catch (err) {
+        if (localStorage.getItem(CACHE_KEY)) {
+          statusEl.textContent = 'Офлайн-режим (збережені дані)';
+          render();
+        } else {
+          statusEl.textContent = 'Помилка завантаження';
+          contentEl.innerHTML = `<div class="error-msg">Не вдалося завантажити дані: ${escapeHtml(err.message)}</div>`;
+        }
+      }
+    }
+
+    function initRetroSelect() {
+      const sel = document.getElementById('retroPlaceSelect');
+      sel.innerHTML = retroPlaces.map((p, idx) => {
+        const val = String(p.id || idx);
+        const yr = p.year_label || p.year || '';
+        return `<option value="${escapeHtml(val)}">${escapeHtml(p.title || 'Об’єкт')}${yr ? ` (${escapeHtml(yr)})` : ''}</option>`;
+      }).join('');
+    }
+
+    function selectRetroPlace(id) {
+      const found = retroPlaces.find((p, idx) => String(p.id || idx) === String(id)) || retroPlaces[0];
+      currentRetroPlace = found;
+      document.getElementById('retroPlaceSelect').value = String(found.id || '0');
+
+      const img = document.getElementById('retroArchiveImg');
+      const url = cleanUrl(found.archive_photo_url || found.archiveUrl);
+      if (url) {
+        img.src = url;
+        img.style.display = 'block';
+      } else {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+      }
+
+      const yr = found.year_label || found.year || '';
+      document.getElementById('retroCaption').textContent = `${yr ? yr + ' · ' : ''}${found.caption || ''}`;
+      document.getElementById('retroSource').textContent = found.source ? `Джерело: ${found.source}` : '';
+    }
+
+    function setRetroMode(mode) {
+      retroMode = mode;
+      document.getElementById('retroModeLabel').textContent =
+        mode === 'split' ? 'Шторка До/Після' : 'Плавна прозорість';
+      updateRetroBlend(document.getElementById('retroRange').value);
+    }
+
+    function updateRetroBlend(val) {
+      const pct = Math.max(0, Math.min(100, Number(val)));
+      const range = document.getElementById('retroRange');
+      range.value = String(pct);
+
+      const layer = document.getElementById('retroArchiveLayer');
+      const divider = document.getElementById('retroDivider');
+
+      if (retroMode === 'split') {
+        layer.style.opacity = '1';
+        layer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        divider.style.display = 'block';
+        divider.style.left = `${pct}%`;
+      } else {
+        layer.style.clipPath = 'none';
+        layer.style.opacity = String(pct / 100);
+        divider.style.display = 'none';
+      }
+    }
+
+    function bindRetroStageGestures() {
+      const stage = document.getElementById('retroStage');
+      if (stage.dataset.bound === '1') return;
+      stage.dataset.bound = '1';
+
+      const applyFromClientX = clientX => {
+        if (retroMode !== 'split') return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        updateRetroBlend(pct);
+      };
+
+      stage.addEventListener('pointerdown', e => {
+        if (retroMode !== 'split') return;
+        isDraggingRetro = true;
+        stage.setPointerCapture(e.pointerId);
+        applyFromClientX(e.clientX);
+      });
+
+      stage.addEventListener('pointermove', e => {
+        if (!isDraggingRetro || retroMode !== 'split') return;
+        applyFromClientX(e.clientX);
+      });
+
+      const stopDrag = () => { isDraggingRetro = false; };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
+    }
+
+    async function openRetroCamera() {
+      syncRetroPlaces();
+      initRetroSelect();
+      bindRetroStageGestures();
+      const targetId = (currentRetroPlace && currentRetroPlace.id) || (retroPlaces[0] && retroPlaces[0].id) || '0';
+      selectRetroPlace(targetId);
+      setRetroMode('split');
+      document.getElementById('retroModal').classList.add('open');
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          retroStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          document.getElementById('retroVideo').srcObject = retroStream;
+        } catch (e) {
+          document.getElementById('retroSource').textContent =
+            'Камеру не відкрито — доступне порівняння До/Після.';
+        }
+      }
+    }
+
+    function closeRetroCamera() {
+      isDraggingRetro = false;
+      document.getElementById('retroModal').classList.remove('open');
+      if (retroStream) {
+        retroStream.getTracks().forEach(t => t.stop());
+        retroStream = null;
+      }
+      const video = document.getElementById('retroVideo');
+      video.srcObject = null;
+    }
+
+    function distanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function detectNearestRetroPlace() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        let best = retroPlaces[0];
+        let bestDist = Infinity;
+        for (const p of retroPlaces) {
+          const lat = Number(p.lat);
+          const lng = Number(p.lng);
+          if (Number.isNaN(lat) || Number.isNaN(lng)) continue;
+          const d = distanceMeters(latitude, longitude, lat, lng);
+          if (d < bestDist) { bestDist = d; best = p; }
+        }
+        selectRetroPlace(best.id || '0');
+        document.getElementById('retroSource').textContent =
+          `Найближча точка (~${Math.round(bestDist)} м) · ${best.source || 'Музейні фонди'}`;
+      });
+    }
+
+    function render() {
+      const container = document.getElementById('content');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sourceItems = showFavOnly
+        ? ['locations', 'museums', 'food', 'transport'].flatMap(tab =>
+            (appData[tab] || []).map(item => ({ tab, item }))
+          ).filter(({ tab, item }) => favorites.has(getItemKey(tab, item)))
+        : (appData[currentTab] || []).map(item => ({ tab: currentTab, item }));
+
+      const items = sourceItems.filter(({ item }) => {
+        const hay = JSON.stringify(item).toLowerCase();
+        if (query && !hay.includes(query)) return false;
+        if (selectedTag && !hay.includes(selectedTag)) return false;
+        return true;
+      });
+
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-msg">${
+          showFavOnly
+            ? 'У «Обраному» поки нічого немає. Натисни ♥ біля локації чи закладу.'
+            : 'Нічого не знайдено.'
+        }</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(({ tab, item }) => {
+        const key = getItemKey(tab, item);
+        const isFav = favorites.has(key);
+        const favBtn = `<button class="fav-btn ${isFav ? 'active' : ''}" title="В обране" data-key="${escapeHtml(key)}" onclick="toggleFavorite(this.dataset.key)">${isFav ? '♥' : '♡'}</button>`;
+
+        if (tab === 'locations') {
+          const catLabel = categoryNames[item.category] || item.category || 'Локація';
+          const mapHref = mapsLink(item.lat, item.lng, item.maps_url);
+          const galleryHref = cleanUrl(item.gallery_url);
+          const photoHref = cleanUrl(item.photo_url);
+          const shareUrl = mapHref || window.location.href;
+
+          return `
+            <article class="card">
+              <div class="card-header"><span class="badge">${escapeHtml(catLabel)}</span>${favBtn}</div>
+              <h2>${escapeHtml(item.title || 'Без назви')}</h2>
+              ${item.address ? `<div class="meta">📍 ${escapeHtml(item.address)}${item.visit_minutes ? ` · ⏱ ~${escapeHtml(item.visit_minutes)} хв` : ''}</div>` : ''}
+              ${item.short_history ? `<p>${escapeHtml(item.short_history)}</p>` : ''}
+              ${item.tags ? `<div class="meta"># ${escapeHtml(item.tags)}</div>` : ''}
+              <div class="actions">
+                ${mapHref ? `<a class="btn btn-primary" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">🗺️ На карті</a>` : ''}
+                ${galleryHref ? `<a class="btn" href="${escapeHtml(galleryHref)}" target="_blank" rel="noopener">🖼️ Усі фото</a>` : (photoHref ? `<a class="btn" href="${escapeHtml(photoHref)}" target="_blank" rel="noopener">📷 Фото</a>` : '')}
+                <button class="btn" data-title="${escapeHtml(item.title || 'Локація')}" data-address="${escapeHtml(item.address || '')}" data-url="${escapeHtml(shareUrl)}" onclick="shareItem(this)">📤 Поділитися</button>
+              </div>
+            </article>
+          `;
+        }
+
+        if (tab === 'museums') {
+          const mapHref = mapsLink(item.lat, item.lng, '');
+          const fb = cleanUrl(item.facebook_url);
+          const yt = cleanUrl(item.youtube_url);
+          const phone = String(item.phone || '').trim();
+          const shareUrl = mapHref || fb || window.location.href;
+
+          return `
+            <article class="card">
+              <div class="card-header"><span class="badge">Музей</span>${favBtn}</div>
+              <h2>${escapeHtml(item.name || 'Музей')}</h2>
+              ${item.address ? `<div class="meta">📍 ${escapeHtml(item.address)}</div>` : ''}
+              ${item.schedule ? `<p><strong>Графік роботи:</strong> ${escapeHtml(item.schedule)}</p>` : ''}
+              ${item.schedule_note ? `<div class="note-box">${escapeHtml(item.schedule_note)}</div>` : ''}
+              ${item.announcement ? `<p><strong>Анонс:</strong> ${escapeHtml(item.announcement)}</p>` : ''}
+              ${phone ? `<div class="meta">📞 ${escapeHtml(phone)}</div>` : ''}
+              <div class="actions">
+                ${mapHref ? `<a class="btn btn-primary" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">🗺️ На карті</a>` : ''}
+                ${fb && fb.startsWith('http') ? `<a class="btn btn-fb" href="${escapeHtml(fb)}" target="_blank" rel="noopener">Facebook</a>` : ''}
+                ${yt && yt.startsWith('http') ? `<a class="btn btn-yt" href="${escapeHtml(yt)}" target="_blank" rel="noopener">YouTube</a>` : ''}
+                <button class="btn" data-title="${escapeHtml(item.name || 'Музей')}" data-address="${escapeHtml(item.address || '')}" data-url="${escapeHtml(shareUrl)}" onclick="shareItem(this)">📤 Поділитися</button>
+              </div>
+            </article>
+          `;
+        }
+
+        if (tab === 'food') {
+          const mapHref = mapsLink(item.lat, item.lng, item.map_url || item.maps_url);
+          const socialHref = cleanUrl(item.facebook_url || item.social_url);
+          const photoHref = cleanUrl(item.photo_url);
+          const hours = item.hours || item.schedule || '';
+          const phone = String(item.phone || '').trim();
+          const shareUrl = mapHref || socialHref || window.location.href;
+
+          return `
+            <article class="card">
+              <div class="card-header"><span class="badge food">${escapeHtml(item.category || 'Де поїсти')}</span>${favBtn}</div>
+              <h2>${escapeHtml(item.name || 'Заклад')}</h2>
+              ${item.address ? `<div class="meta">📍 ${escapeHtml(item.address)}${hours ? ` · 🕒 ${escapeHtml(hours)}` : ''}${item.price_level ? ` · ${escapeHtml(item.price_level)}` : ''}</div>` : ''}
+              ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}
+              ${item.dietary_notes ? `<div class="note-box">🥗 ${escapeHtml(item.dietary_notes)}</div>` : ''}
+              ${item.tags ? `<div class="meta"># ${escapeHtml(item.tags)}</div>` : ''}
+              ${phone ? `<div class="meta">📞 ${escapeHtml(phone)}</div>` : ''}
+              <div class="actions">
+                ${mapHref ? `<a class="btn btn-primary" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">🗺️ На карті</a>` : ''}
+                ${photoHref && photoHref.startsWith('http') ? `<a class="btn" href="${escapeHtml(photoHref)}" target="_blank" rel="noopener">📷 Фото</a>` : ''}
+                ${socialHref && socialHref.startsWith('http') ? `<a class="btn btn-fb" href="${escapeHtml(socialHref)}" target="_blank" rel="noopener">Facebook</a>` : ''}
+                <button class="btn" data-title="${escapeHtml(item.name || 'Заклад')}" data-address="${escapeHtml(item.address || '')}" data-url="${escapeHtml(shareUrl)}" onclick="shareItem(this)">📤 Поділитися</button>
+              </div>
+            </article>
+          `;
+        }
+
+        const tLabel = transportNames[item.transport_type] || item.transport_type || 'Транспорт';
+        const mapHref = mapsLink(item.near_stop_lat, item.near_stop_lng, '');
+        const extUrl = cleanUrl(item.external_url);
+        const shareUrl = extUrl && extUrl.startsWith('http') ? extUrl : (mapHref || window.location.href);
+
+        return `
+          <article class="card">
+            <div class="card-header"><span class="badge transport">${escapeHtml(tLabel)}</span>${favBtn}</div>
+            <h2>${escapeHtml(item.route_name || 'Маршрут')}</h2>
+            ${item.stops ? `<p><strong>Зупинки:</strong> ${escapeHtml(item.stops)}</p>` : ''}
+            ${item.schedule_summary ? `<p><strong>Розклад:</strong> ${escapeHtml(item.schedule_summary)}</p>` : ''}
+            ${item.disclaimer ? `<div class="note-box">⚠️ ${escapeHtml(item.disclaimer)}</div>` : ''}
+            ${item.updated_at ? `<div class="meta">Перевірено: ${escapeHtml(item.updated_at)}</div>` : ''}
+            <div class="actions">
+              ${mapHref ? `<a class="btn btn-primary" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">🚏 Зупинка на карті</a>` : ''}
+              ${extUrl && extUrl.startsWith('http') ? `<a class="btn" href="${escapeHtml(extUrl)}" target="_blank" rel="noopener">🔗 Офіційний розклад</a>` : ''}
+              <button class="btn" data-title="${escapeHtml(item.route_name || 'Маршрут')}" data-address="${escapeHtml(item.stops || '')}" data-url="${escapeHtml(shareUrl)}" onclick="shareItem(this)">📤 Поділитися</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    updateFavCounter();
+    loadData();
+  </script>
+</body>
+</html>
