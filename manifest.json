@@ -1,16 +1,26 @@
 {
+  "id": "./",
   "name": "Путівник Малином",
   "short_name": "Малин",
-  "start_url": "/",
+  "description": "Локації, музеї, гастрономія, готелі та транспорт міста Малин",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f766e",
   "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "Icon.png",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
