@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e5f74" />
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./Icon.png" />
+  <link rel="apple-touch-icon" href="./Icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <title>Путівник Малином</title>
   <style>
@@ -590,8 +590,8 @@
   </nav>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyHFrThtchM9Auz37PtNCmYS4QrmjqiFVFx1TO9eg4AEXrCMCJwJB1hfAzDKfUbPICUfA/exec';
-    const CACHE_KEY = 'malyn_guide_data_v7';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxl2Tp6xpCCIt4F74x_i_dP3-bW5OxkSGYKb7CaNY102gNzV4a1b94SCJCL2vS7cUufUQ/exec';
+    const CACHE_KEY = 'malyn_guide_data_v8';
     const FAV_KEY = 'malyn_guide_favorites_v1';
 
     const DEFAULT_RETRO_PLACES = [
@@ -727,10 +727,10 @@
 
     function escapeHtml(val) {
       return String(val ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function cleanUrl(val) { return val ? String(val).trim() : ''; }
@@ -1083,7 +1083,7 @@
         }
 
         if (tab === 'museums') {
-          const mapHref = mapsLink(item.lat, item.lng, '');
+          const mapHref = mapsLink(item.lat, item.lng, item.maps_url);
           const fb = cleanUrl(item.facebook_url);
           const yt = cleanUrl(item.youtube_url);
           const phone = String(item.phone || '').trim();
